@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI LP作成アシスタント | 商品情報から刺さるLPコピーを自動生成</title>
+<meta name="description" content="商品名・ターゲット・価格・強みを入力するだけで、キャッチコピーからCTAまでLPコピー一式をAIが自動生成。LP制作の時間を大幅短縮。">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', sans-serif;
+    color:#222; line-height:1.7; background:#fff;
+  }
+  a { text-decoration:none; }
+  .container { max-width:960px; margin:0 auto; padding:0 20px; }
+
+  .hero {
+    background: linear-gradient(135deg, #3B0B1F 0%, #DC2626 55%, #F59E0B 100%);
+    color:#fff; padding:90px 20px 80px; text-align:center; position:relative; overflow:hidden;
+  }
+  .hero::after{
+    content:""; position:absolute; inset:0;
+    background: radial-gradient(circle at 15% 25%, rgba(255,255,255,.15), transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(255,255,255,.12), transparent 40%);
+  }
+  .hero-inner{ position:relative; z-index:1; }
+  .badge {
+    display:inline-block; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.5);
+    padding:6px 18px; border-radius:999px; font-size:13px; font-weight:700; letter-spacing:.05em; margin-bottom:24px;
+  }
+  .hero h1 { font-size:clamp(28px,5vw,46px); font-weight:900; margin-bottom:18px; }
+  .hero h1 span { display:block; font-size:.55em; font-weight:700; opacity:.9; margin-bottom:10px; }
+  .hero p.lead { font-size:clamp(15px,2.2vw,19px); opacity:.95; max-width:640px; margin:0 auto 34px; }
+  .cta-btn {
+    display:inline-block; background:#fff; color:#DC2626; font-weight:800; font-size:17px;
+    padding:16px 40px; border-radius:50px; box-shadow:0 10px 30px rgba(0,0,0,.2); transition:transform .2s;
+  }
+  .cta-btn:hover { transform:translateY(-3px); }
+  .cta-sub { margin-top:14px; font-size:13px; opacity:.85; }
+
+  section { padding:70px 20px; }
+  h2.section-title { text-align:center; font-size:clamp(22px,4vw,32px); font-weight:900; margin-bottom:48px; color:#3B0B1F; }
+  h2.section-title small { display:block; font-size:14px; font-weight:700; color:#F59E0B; margin-bottom:8px; letter-spacing:.1em; }
+
+  .problems { background:#FFF3EE; }
+  .problem-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:24px; }
+  .problem-card {
+    background:#fff; border-radius:16px; padding:32px 24px; box-shadow:0 4px 20px rgba(220,38,38,.1);
+    border-top:4px solid #F59E0B;
+  }
+  .problem-card .icon { font-size:34px; margin-bottom:14px; }
+  .problem-card h3 { font-size:17px; margin-bottom:10px; color:#3B0B1F; }
+  .problem-card p { font-size:14px; color:#555; }
+
+  .feature-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:22px; }
+  .feature-card {
+    padding:28px 22px; border-radius:16px; background:#fff; border:1px solid #FFE1D1;
+    box-shadow:0 6px 18px rgba(220,38,38,.08); text-align:center;
+  }
+  .feature-card .icon {
+    width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,#DC2626,#F59E0B); font-size:28px; margin:0 auto 16px; color:#fff;
+  }
+  .feature-card h3 { font-size:16px; margin-bottom:8px; color:#3B0B1F; }
+  .feature-card p { font-size:13.5px; color:#555; }
+
+  .pricing { background:#FFF3EE; }
+  .price-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:28px; max-width:760px; margin:0 auto; }
+  .price-card {
+    background:#fff; border-radius:20px; padding:36px 28px; text-align:center; box-shadow:0 6px 24px rgba(220,38,38,.12);
+    border:2px solid transparent; position:relative;
+  }
+  .price-card.recommend { border-color:#F59E0B; transform:scale(1.04); }
+  .price-card .tag {
+    position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:#F59E0B; color:#fff;
+    font-size:12px; font-weight:700; padding:5px 16px; border-radius:999px;
+  }
+  .price-card h3 { font-size:18px; margin-bottom:10px; color:#3B0B1F; }
+  .price-card .price { font-size:34px; font-weight:900; color:#DC2626; margin-bottom:6px; }
+  .price-card .price span { font-size:14px; font-weight:600; color:#888; }
+  .price-card ul { list-style:none; margin:20px 0; text-align:left; font-size:14px; color:#444; }
+  .price-card ul li { padding:6px 0; padding-left:24px; position:relative; }
+  .price-card ul li::before { content:"✓"; position:absolute; left:0; color:#F59E0B; font-weight:900; }
+
+  .cta-section {
+    background: linear-gradient(135deg, #3B0B1F 0%, #DC2626 55%, #F59E0B 100%);
+    color:#fff; text-align:center; padding:80px 20px;
+  }
+  .cta-section h2 { font-size:clamp(22px,4vw,30px); font-weight:900; margin-bottom:16px; }
+  .cta-section p { opacity:.9; margin-bottom:32px; }
+
+  footer { background:#2a0a12; color:#e0bcc2; text-align:center; padding:36px 20px; font-size:13px; }
+  footer a { color:#f0c8b8; }
+
+  @media (max-width:600px){ section{padding:50px 16px;} .hero{padding:70px 16px 60px;} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container hero-inner">
+    <span class="badge">🚀 AI LP WRITER</span>
+    <h1><span>商品情報を入れるだけで</span>刺さるLPコピーを自動生成</h1>
+    <p class="lead">商品名・ターゲット・価格・強みを入力するだけで、キャッチコピーからベネフィット、お客様の声、CTAまでLP構成一式をAIが数分で作成。</p>
+    <a class="cta-btn" href="https://lp-writer-ai-jp.fly.dev/" target="_blank">無料で今すぐ試す（無料体験版）</a>
+    <div class="cta-sub">先行登録者には特別価格をご案内予定です</div>
+  </div>
+</header>
+
+<section class="problems">
+  <div class="container">
+    <h2 class="section-title"><small>PROBLEM</small>こんなお悩みありませんか？</h2>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="icon">✍️</div>
+        <h3>LPコピーを書く時間がない</h3>
+        <p>商品は良いのに、言語化に時間がかかり公開が遅れてしまう。</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">📉</div>
+        <h3>コンバージョンが伸びない</h3>
+        <p>ベネフィットが弱く、購入・申込に踏み切ってもらえない。</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">💸</div>
+        <h3>外注するには予算が厳しい</h3>
+        <p>プロのコピーライターに依頼したいが、コストが見合わない。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2 class="section-title"><small>FEATURE</small>AI LP作成アシスタントの特徴</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="icon">⌨️</div>
+        <h3>入力するだけでLP一式完成</h3>
+        <p>商品名・ターゲット・価格・強みを入れるだけで自動生成。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🪝</div>
+        <h3>離脱を防ぐキャッチコピー</h3>
+        <p>ファーストビューで惹きつける鉄板のコピーパターン。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">💡</div>
+        <h3>ベネフィットを箇条書きで整理</h3>
+        <p>特徴を「顧客メリット」に変換し、説得力を強化。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">💬</div>
+        <h3>お客様の声サンプルも生成</h3>
+        <p>社会的証明として使えるレビュー例文も同時に出力。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📩</div>
+        <h3>CTA文言も自動生成</h3>
+        <p>申込・購入につながる導線コピーまでまとめて出力。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing">
+  <div class="container">
+    <h2 class="section-title"><small>PRICING</small>料金プラン</h2>
+    <div class="price-grid">
+      <div class="price-card">
+        <h3>ライトプラン</h3>
+        <div class="price">¥1,980<span>/月</span></div>
+        <ul>
+          <li>月10本まで生成</li>
+          <li>基本テンプレート利用</li>
+          <li>メールサポート</li>
+        </ul>
+      </div>
+      <div class="price-card recommend">
+        <span class="tag">人気No.1</span>
+        <h3>スタンダードプラン</h3>
+        <div class="price">¥4,980<span>/月</span></div>
+        <ul>
+          <li>LPコピー生成 無制限</li>
+          <li>複数パターン出力</li>
+          <li>お客様の声サンプル付き</li>
+          <li>優先サポート</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <h2>商品の魅力を、売れるコピーに。</h2>
+    <p>先行登録受付中。正式リリース時にお得な情報をいち早くお届けします。</p>
+    <a class="cta-btn" href="https://lp-writer-ai-jp.fly.dev/" target="_blank">無料で今すぐ試す（無料体験版）</a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>© 2026 AI LP作成アシスタント. All rights reserved.</p>
+    <p><a href="mailto:suico415@gmail.com">suico415@gmail.com</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
